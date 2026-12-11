@@ -13,10 +13,14 @@ import (
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/metadata"
 
 	providerchecksv1 "github.com/mytonprovider/mytonprovider-agent/contracts/gen/go/providerchecks/v1"
 )
+
+// The agent pings at the same interval; the call deadline is shared with long RunChecks and does not catch a silent connection.
+const agentKeepaliveTime = 60 * time.Second
 
 type Config struct {
 	Endpoints      []string
@@ -83,6 +87,7 @@ func New(cfg Config, logger *slog.Logger) (*Client, error) {
 		conn, err := grpc.Dial(
 			endpoint,
 			grpc.WithTransportCredentials(creds),
+			grpc.WithKeepaliveParams(keepalive.ClientParameters{Time: agentKeepaliveTime}),
 		)
 		if err != nil {
 			if logger != nil {
