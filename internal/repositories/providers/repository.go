@@ -968,8 +968,8 @@ func (r *repository) UpdateProviders(ctx context.Context, providers []db.Provide
 				p->>'public_key' AS public_key,
 				(p->>'rate_per_mb_per_day')::bigint AS rate_per_mb_per_day,
 				(p->>'min_bounty')::bigint AS min_bounty,
-				(p->>'min_span')::int AS min_span,
-				(p->>'max_span')::int AS max_span
+				LEAST((p->>'min_span')::bigint, 2147483647)::int AS min_span,
+				LEAST((p->>'max_span')::bigint, 2147483647)::int AS max_span
 			FROM jsonb_array_elements($1::jsonb) AS p
 		) AS p
 		WHERE providers.providers.public_key = p.public_key
