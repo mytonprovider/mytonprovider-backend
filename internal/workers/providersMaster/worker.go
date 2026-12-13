@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"math/big"
 	"math/rand"
 	"strconv"
@@ -351,8 +352,8 @@ func (w *providersMasterWorker) UpdateKnownProviders(ctx context.Context) (inter
 
 		providersInfo = append(providersInfo, db.ProviderUpdate{
 			Pubkey:       pubkey,
-			RatePerMBDay: ratePerMBDayFromBytes(rates.RatePerMbDay),
-			MinBounty:    new(big.Int).SetBytes(rates.MinBounty).Int64(),
+			RatePerMBDay: cappedInt64(rates.RatePerMbDay, maxRatePerMBDay),
+			MinBounty:    cappedInt64(rates.MinBounty, math.MaxInt64),
 			MinSpan:      rates.MinSpan,
 			MaxSpan:      rates.MaxSpan,
 		})

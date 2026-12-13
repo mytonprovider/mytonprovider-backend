@@ -52,10 +52,10 @@ func isRemovedByLowBalance(bagSize *big.Int, provider tonclient.Provider, contra
 	return false
 }
 
-func ratePerMBDayFromBytes(raw []byte) int64 {
-	rate := new(big.Int).SetBytes(raw)
-	if rate.Cmp(big.NewInt(maxRatePerMBDay)) > 0 {
-		return maxRatePerMBDay
+func cappedInt64(raw []byte, limit int64) int64 {
+	v := new(big.Int).SetBytes(raw)
+	if v.Cmp(big.NewInt(limit)) > 0 {
+		return limit
 	}
-	return rate.Int64()
+	return v.Int64()
 }
