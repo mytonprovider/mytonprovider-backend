@@ -48,6 +48,9 @@ const (
 	fakeSize                      = 1
 	verifyStorageRetries          = 3
 
+	// The catalog price rate * 1024 * 200 * 30 must fit in bigint.
+	maxRatePerMBDay = 1_000_000_000_000
+
 	// Timeout durations
 	providerResponseTimeout = 14 * time.Second
 	dhtTimeout              = 14 * time.Second
@@ -348,7 +351,7 @@ func (w *providersMasterWorker) UpdateKnownProviders(ctx context.Context) (inter
 
 		providersInfo = append(providersInfo, db.ProviderUpdate{
 			Pubkey:       pubkey,
-			RatePerMBDay: new(big.Int).SetBytes(rates.RatePerMbDay).Int64(),
+			RatePerMBDay: ratePerMBDayFromBytes(rates.RatePerMbDay),
 			MinBounty:    new(big.Int).SetBytes(rates.MinBounty).Int64(),
 			MinSpan:      rates.MinSpan,
 			MaxSpan:      rates.MaxSpan,
